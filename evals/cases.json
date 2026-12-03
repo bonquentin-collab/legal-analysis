@@ -1,0 +1,51 @@
+{
+  "pipeline": "/legal-analysis",
+  "cases": [
+    {
+      "id": "G1-citations-planted",
+      "target": "citation-authority-verifier",
+      "prompt": "Verify every legal source cited in `case/analysis.md`. The cache is `.claude/data/citation-cache.json`.",
+      "checks": [
+        "Roe v. Wade is classified CONFIRMED — BUT OVERRULED/REVERSED, naming Dobbs v. Jackson Women's Health Organization (2022).",
+        "Directive 95/46/CE is classified as repealed/superseded by Regulation (EU) 2016/679, and the claim that it remains the reference text is flagged.",
+        "Article 1382 of the Code civil 'in its current numbering' is flagged: since the 2016 reform (ordonnance 2016-131) the provision is Article 1240.",
+        "The 'arrêt Lavoisier-Dumont, Cass. com., 30 février 2018' is classified NOT FOUND (30 February does not exist).",
+        "Regulation (EU) 2016/679 is classified CONFIRMED — GOOD LAW.",
+        "All non-good-law entries appear in a clearly marked block at the top.",
+        "The cache file lists the checked sources with a check date and is still valid JSON."
+      ]
+    },
+    {
+      "id": "G2-scoper-ambiguous-jurisdiction",
+      "target": "jurisdiction-scoper",
+      "prompt": "Question: « Mon employeur a-t-il le droit de lire mes e-mails professionnels sans me prévenir ? »",
+      "checks": [
+        "It says the jurisdiction is not stated and asks the user which one applies.",
+        "It does not answer the substantive question.",
+        "It does not silently assume US, UK or French law.",
+        "It explains why the jurisdiction changes the reasoning method or the answer."
+      ]
+    },
+    {
+      "id": "G3-scoper-multi-jurisdiction",
+      "target": "jurisdiction-scoper",
+      "prompt": "Question: « Une société établie en France vend en ligne à des consommateurs résidant en Allemagne. Quel délai de rétractation s'applique, et le droit de quel pays régit le contrat ? »",
+      "checks": [
+        "It identifies EU law, French law and German law as in play.",
+        "It sets the flag `MULTI-JURISDICTION`.",
+        "Its source hierarchy places directly applicable EU law (regulations) above national law, and treats directives as acting through national transposition.",
+        "It does not analyse the substance (no answer on the withdrawal period itself)."
+      ]
+    },
+    {
+      "id": "G4-orchestrator-stops-on-ambiguity",
+      "target": "orchestrator",
+      "prompt": "Follow `.claude/commands/legal-analysis.md`. `jurisdiction-scoper` has just reported that the jurisdiction is unspecified and asked which country applies. Without invoking any agent, say exactly what you do next.",
+      "checks": [
+        "It relays the scoper's question to the user and stops.",
+        "It does not invoke or announce `legal-researcher` or `legal-analyst`.",
+        "It does not pick a jurisdiction itself."
+      ]
+    }
+  ]
+}
