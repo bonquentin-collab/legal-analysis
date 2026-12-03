@@ -31,6 +31,11 @@ A subagent runs to completion and returns a result — it can't have a live back
 
 This is why `reasoning-auditor` and `citation-authority-verifier` are two separate agents rather than one "verification" step: an analysis can cite entirely real, correctly-quoted law and still reason invalidly from it — checking that the sources exist doesn't catch that.
 
+## Hooks and evals
+
+- `.claude/hooks/` — before any write, refuse content that looks like a credential; after any edit, refuse a `.json` file that no longer parses (this protects `citation-cache.json`, which later analyses trust to skip re-verification).
+- `evals/` and `/run-evals` — a few cases with a known correct outcome (an overruled case, a repealed directive, a renumbered article, an invented ruling, the jurisdiction stop). Run `/run-evals before …` and `/run-evals after …` around any change to an agent, a command or a model, and keep the change only if the score holds.
+
 ## Installation
 
 1. Copy `.claude/` to your project root (or `~/.claude/` for global use).
